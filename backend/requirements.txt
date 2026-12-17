@@ -1,0 +1,7 @@
+fastapi[standard]==0.168.3
+sqlalchemy>=2.0,<3
+psycopg[binary]>=3.2,<4
+httpx>=0.28,<1
+feedparser>=6.0,<7
+apscheduler>=3.11,<4
+pydantic-settings>=2.6,<3
