@@ -1,0 +1,38 @@
+:root {
+  --bg: #0f1115; --panel: #181b22; --text: #e6e8ec; --muted: #8b93a1;
+  --accent: #4f8cff; --steam: #66c0f4; --skins: #f0b232; --news: #7bd88f; --danger: #ff6b6b;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; }
+main { max-width: 900px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+header { display: flex; align-items: center; justify-content: space-between; }
+h1 { margin: 0; letter-spacing: 0.05em; }
+button, input, select {
+  font: inherit; color: inherit; background: var(--panel); border: 1px solid #2a2f3a;
+  border-radius: 8px; padding: 0.45rem 0.8rem;
+}
+button { cursor: pointer; }
+button.active, .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.badge { background: var(--danger); color: #fff; border-radius: 999px; padding: 0 0.45rem; margin-left: 0.3rem; font-size: 0.8em; }
+.tabs, .filters, .chips, .alert-list, form { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem; }
+.filters input { flex: 1; min-width: 160px; }
+.chip { border-radius: 999px; padding: 0.25rem 0.75rem; font-size: 0.9em; display: inline-flex; gap: 0.4rem; align-items: center; background: var(--panel); border: 1px solid #2a2f3a; }
+.chip small { color: var(--muted); }
+.chip.active small { color: #dfe7ff; }
+.x { border: none; padding: 0 0.2rem; background: none; color: var(--muted); }
+.feed { list-style: none; padding: 0; margin-top: 1rem; display: grid; gap: 0.5rem; }
+.card { background: var(--panel); border-radius: 10px; padding: 0.75rem 1rem; display: grid; grid-template-columns: auto 1fr auto; gap: 0.75rem; align-items: center; }
+.card.new { outline: 1px solid var(--danger); }
+.card a { color: var(--text); text-decoration: none; }
+.card a:hover { text-decoration: underline; }
+.meta { color: var(--muted); display: flex; gap: 0.5rem; align-items: center; white-space: nowrap; }
+.meta strong { color: var(--text); }
+.discount { color: var(--news); font-weight: 600; }
+.tag { font-size: 0.75em; text-transform: uppercase; border-radius: 6px; padding: 0.15rem 0.45rem; background: #2a2f3a; }
+.tag-steam { color: var(--steam); }
+.tag-skins { color: var(--skins); }
+.tag-news { color: var(--news); }
+.alerts { background: #13161c; border: 1px solid #2a2f3a; border-radius: 12px; padding: 0 1rem 1rem; margin-top: 1rem; }
+.empty { color: var(--muted); }
+.error { color: var(--danger); }

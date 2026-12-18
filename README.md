@@ -42,17 +42,24 @@ No `.env`:
 
 Os feeds de notícias ficam em `backend/app/collectors/news.py` (`FEEDS`).
 
+## Alertas de preço
+
+Clique em **Alertas** no topo da tela e crie um alerta com um termo (ex: `karambit`), um preço máximo e a fonte. Depois de cada coleta, o worker procura itens com todas as palavras do termo no título e preço até o limite. Cada item dispara uma vez por alerta, e o número de alertas novos aparece no botão.
+
+Ofertas e preços que não aparecem numa coleta há mais de 1 dia saem do feed e não disparam alertas.
+
 ## Testes
 
 ```bash
 cd backend
 pip install -r requirements-dev.txt
-pytest
+pytest                      # testes sem banco
+TEST_DATABASE_URL=postgresql+psycopg://radar:radar@localhost:5432/radar pytest   # inclui API e alertas
 ```
 
 ## Roadmap
 
 - [x] Passo 1: escopo, stack e esqueleto com Docker Compose
 - [x] Passo 2: coletores (Steam, skins, notícias)
-- [ ] Passo 3: feed com filtros e alertas de preço
+- [x] Passo 3: feed com filtros e alertas de preço
 - [ ] Passo 4: CI no GitHub Actions e Terraform opcional
