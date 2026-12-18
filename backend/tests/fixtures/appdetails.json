@@ -1,0 +1,3 @@
+{"1091500": {"success": true, "data": {"name": "Cyberpunk 2077", "steam_appid": 1091500,
+  "price_overview": {"currency": "BRL", "initial": 19999, "final": 7999, "discount_percent": 60, "initial_formatted": "R$ 199,99", "final_formatted": "R$ 79,99"},
+  "genres": [{"id": "1", "description": "Action"}, {"id": "3", "description": "RPG"}]}}}

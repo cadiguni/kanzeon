@@ -29,9 +29,30 @@ worker (coletores) ──> Postgres <── API (FastAPI) <── front (React)
 
 Escopo detalhado em [docs/SCOPE.md](docs/SCOPE.md).
 
+## Configurando as fontes
+
+No `.env`:
+
+| Variável | Para quê | Padrão |
+|---|---|---|
+| `STEAM_GENRES` | Gêneros da Steam (em inglês) que entram no feed; vazio = todos | `RPG,Strategy,Action,Indie,Simulation` |
+| `SKIN_MAX_PRICE` | Só mostra facas com preço mínimo até esse valor | `800` |
+| `SKIN_CURRENCY` | Moeda dos preços de skins | `BRL` |
+| `COLLECT_INTERVAL_MINUTES` | Intervalo entre coletas | `30` |
+
+Os feeds de notícias ficam em `backend/app/collectors/news.py` (`FEEDS`).
+
+## Testes
+
+```bash
+cd backend
+pip install -r requirements-dev.txt
+pytest
+```
+
 ## Roadmap
 
 - [x] Passo 1: escopo, stack e esqueleto com Docker Compose
-- [ ] Passo 2: coletores (Steam, skins, notícias)
+- [x] Passo 2: coletores (Steam, skins, notícias)
 - [ ] Passo 3: feed com filtros e alertas de preço
 - [ ] Passo 4: CI no GitHub Actions e Terraform opcional
