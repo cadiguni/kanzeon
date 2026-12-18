@@ -1,0 +1,5 @@
+{"count": 3, "competition": {"id": 2013, "name": "Campeonato Brasileiro Série A", "code": "BSA"}, "teams": [
+ {"id": 1766, "name": "CA Mineiro", "shortName": "Mineiro", "tla": "CAM"},
+ {"id": 1767, "name": "Grêmio FBPA", "shortName": "Grêmio", "tla": "GRE"},
+ {"id": 6684, "name": "SC Internacional", "shortName": "Internacional", "tla": "INT"}
+]}
