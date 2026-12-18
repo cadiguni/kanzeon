@@ -72,5 +72,15 @@ class AlertHit(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
+class SentNotification(Base):
+    """Registro do que já foi avisado, para nunca mandar a mesma mensagem duas vezes."""
+
+    __tablename__ = "sent_notifications"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    key: Mapped[str] = mapped_column(String(100), unique=True)  # ex: "hit:12", "event:40"
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 def init_db() -> None:
     Base.metadata.create_all(engine)

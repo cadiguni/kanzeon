@@ -9,10 +9,22 @@ export default function AlertsPanel({ onChange }) {
   const [hits, setHits] = useState([]);
   const [form, setForm] = useState(EMPTY);
   const [error, setError] = useState(null);
+  const [channels, setChannels] = useState([]);
+  const [testResult, setTestResult] = useState(null);
 
   const load = () => {
     api.alerts().then(setAlerts, () => {});
     api.hits().then(setHits, () => {});
+    api.settings().then((s) => setChannels(s.notification_channels ?? []), () => {});
+  };
+
+  const testNotification = async () => {
+    try {
+      const { sent } = await api.testNotification();
+      setTestResult(sent.length ? `Enviado para ${sent.join(" e ")}` : "Falhou, confira o .env");
+    } catch {
+      setTestResult("Nenhum canal configurado no .env");
+    }
   };
 
   useEffect(() => {
@@ -52,6 +64,11 @@ export default function AlertsPanel({ onChange }) {
         <button type="submit">Criar alerta</button>
       </form>
       {error && <p className="error">{error}</p>}
+      <p className="empty">
+        {channels.length ? `Avisos vão para: ${channels.join(" e ")}. ` : "Configure Telegram ou Discord no .env para receber avisos fora da tela. "}
+        {channels.length > 0 && <button className="link" onClick={testNotification}>Testar notificação</button>}
+        {testResult && <span> {testResult}</span>}
+      </p>
 
       <div className="alert-list">
         {alerts.map((a) => (

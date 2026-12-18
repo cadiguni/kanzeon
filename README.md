@@ -84,6 +84,21 @@ Clique em **Alertas** e crie um alerta com um termo (ex: `karambit`), um preço 
 
 Ofertas e preços que não aparecem numa coleta há mais de 1 dia saem do feed e não disparam alertas.
 
+## Notificações no Telegram e no Discord
+
+O worker manda uma mensagem quando um alerta de preço dispara e `EVENT_REMINDER_MINUTES` antes de cada compromisso da agenda. Cada aviso sai uma vez só, e se todos os canais falharem ele é tentado de novo na próxima rodada.
+
+**Telegram**
+1. No Telegram, fale com o [@BotFather](https://t.me/BotFather), mande `/newbot` e copie o token para `TELEGRAM_BOT_TOKEN`.
+2. Mande qualquer mensagem para o seu bot novo.
+3. Abra `https://api.telegram.org/bot<TOKEN>/getUpdates` no navegador e copie o `chat.id` para `TELEGRAM_CHAT_ID`.
+
+**Discord**
+1. No canal, vá em Editar canal > Integrações > Webhooks > Novo webhook.
+2. Copie a URL para `DISCORD_WEBHOOK_URL`.
+
+Depois de reiniciar (`docker compose up -d`), use o botão **Testar notificação** no painel de Alertas ou `curl -X POST localhost:8000/notifications/test`.
+
 ## Testes
 
 ```bash
@@ -108,5 +123,5 @@ O CI roda tudo isso a cada push e PR (`.github/workflows/ci.yml`).
 - [x] Feed com filtros e alertas de preço
 - [x] Aba do time do coração
 - [x] CI, README e Terraform opcional
-- [ ] Notificação fora da tela (Telegram ou Discord)
+- [x] Notificações no Telegram e no Discord
 - [ ] Histórico de preço com gráfico
