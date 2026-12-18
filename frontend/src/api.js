@@ -15,6 +15,7 @@ export const api = {
     return request(`/items?${qs}`);
   },
   categories: () => request("/categories"),
+  settings: () => request("/settings"),
   alerts: () => request("/alerts"),
   createAlert: (body) => request("/alerts", { method: "POST", body: JSON.stringify(body) }),
   deleteAlert: (id) => request(`/alerts/${id}`, { method: "DELETE" }),

@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, or_, select, update
 
 from app.alerts import FRESH_WINDOW
+from app.config import settings
 from app.db import Alert, AlertHit, Item, SessionLocal, init_db
 
 # Fontes com preço: só mostramos o que foi visto na última coleta recente
@@ -45,6 +46,12 @@ def fresh_filter():
 @app.get("/health")
 def health() -> dict:
     return {"status": "ok"}
+
+
+@app.get("/settings")
+def get_settings() -> dict:
+    """Configurações que a tela precisa mostrar."""
+    return {"favorite_team": settings.favorite_team.strip() or None}
 
 
 @app.get("/items")
