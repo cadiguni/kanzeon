@@ -1,9 +1,25 @@
 from pydantic_settings import BaseSettings
 
 
+def _csv(value: str) -> list[str]:
+    return [v.strip() for v in value.split(",") if v.strip()]
+
+
 class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://radar:radar@localhost:5432/radar"
     collect_interval_minutes: int = 30
+
+    # Steam: gêneros em inglês, como a loja devolve (vazio = todos)
+    steam_genres: str = "RPG,Strategy,Action,Indie,Simulation"
+    steam_country: str = "br"
+
+    # Skins de CS: só facas com preço mínimo até esse valor
+    skin_currency: str = "BRL"
+    skin_max_price: float = 800.0
+
+    @property
+    def steam_genre_list(self) -> list[str]:
+        return _csv(self.steam_genres)
 
 
 settings = Settings()
