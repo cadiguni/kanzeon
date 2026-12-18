@@ -79,6 +79,10 @@ Clique em **Alertas** e crie um alerta com um termo (ex: `karambit`), um preço 
 
 Ofertas e preços que não aparecem numa coleta há mais de 1 dia saem do feed e não disparam alertas.
 
+## Histórico de preços
+
+Cada oferta da Steam e cada faca guarda um ponto sempre que o preço muda. No feed, clique em **histórico** para ver o gráfico em degraus, com o preço atual, o mínimo, um tooltip ao passar o mouse e a tabela com todos os pontos (`GET /items/{id}/history`).
+
 ## Testes
 
 ```bash
@@ -104,4 +108,4 @@ O CI roda tudo isso a cada push e PR (`.github/workflows/ci.yml`).
 - [x] Aba do time do coração
 - [x] CI, README e Terraform opcional
 - [ ] Notificação fora da tela (Telegram ou Discord)
-- [ ] Histórico de preço com gráfico
+- [x] Histórico de preço com gráfico

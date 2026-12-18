@@ -30,6 +30,17 @@ class Item(Base):
     collected_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
+class PriceHistory(Base):
+    """Um ponto por mudança de preço de um item (Steam ou skins)."""
+
+    __tablename__ = "price_history"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    item_id: Mapped[int] = mapped_column(ForeignKey("items.id", ondelete="CASCADE"), index=True)
+    price: Mapped[float] = mapped_column(Numeric(12, 2))
+    recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class Alert(Base):
     """Avisa quando um item com esses termos ficar abaixo do preço máximo."""
 

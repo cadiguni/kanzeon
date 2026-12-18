@@ -8,7 +8,7 @@ from sqlalchemy import func, or_, select, update
 
 from app.alerts import FRESH_WINDOW
 from app.config import settings
-from app.db import Alert, AlertHit, Item, SessionLocal, init_db
+from app.db import Alert, AlertHit, Item, PriceHistory, SessionLocal, init_db
 
 # Fontes com preço: só mostramos o que foi visto na última coleta recente
 PRICED_SOURCES = ("steam", "skins")
@@ -79,6 +79,22 @@ def list_items(
         query = query.order_by(func.coalesce(Item.published_at, Item.collected_at).desc())
     with SessionLocal() as session:
         return [item_dict(i) for i in session.scalars(query.limit(limit))]
+
+
+@app.get("/items/{item_id}/history")
+def item_history(item_id: int) -> dict:
+    """Preços já vistos para um item, do mais antigo ao mais novo."""
+    with SessionLocal() as session:
+        item = session.get(Item, item_id)
+        if not item:
+            raise HTTPException(404, "Item não encontrado")
+        points = session.scalars(
+            select(PriceHistory).where(PriceHistory.item_id == item_id).order_by(PriceHistory.recorded_at, PriceHistory.id)
+        )
+        return {
+            "item": item_dict(item),
+            "points": [{"price": float(p.price), "recorded_at": p.recorded_at} for p in points],
+        }
 
 
 @app.get("/categories")

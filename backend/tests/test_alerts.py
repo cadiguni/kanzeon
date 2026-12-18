@@ -31,7 +31,7 @@ def client():
 
     with TestClient(app) as c:
         with engine.begin() as conn:
-            conn.execute(text("TRUNCATE items, alerts, alert_hits RESTART IDENTITY CASCADE"))
+            conn.execute(text("TRUNCATE items, price_history, alerts, alert_hits RESTART IDENTITY CASCADE"))
         yield c
 
 
@@ -77,3 +77,22 @@ def test_feed_filters_and_alert_flow(client):
     alert_id = hits[0]["alert"]["id"]
     assert client.delete(f"/alerts/{alert_id}").status_code == 204
     assert client.get("/alerts/hits").json() == []
+
+
+@pytest.mark.db
+def test_price_history_records_only_changes(client):
+    from app.collectors import CollectedItem
+    from app.store import save
+
+    knife = CollectedItem("skins", "faca", "s:hist", "★ Bayonet | Night", "u", price=900)
+    save([knife])
+    save([knife])  # mesmo preço: não grava de novo
+    knife.price = 850
+    save([knife])
+    save([CollectedItem("news", "f1", "n:hist", "Notícia", "u")])  # sem preço: sem histórico
+
+    item_id = client.get("/items", params={"q": "bayonet"}).json()[0]["id"]
+    history = client.get(f"/items/{item_id}/history").json()
+    assert [p["price"] for p in history["points"]] == [900.0, 850.0]
+    assert history["item"]["title"] == "★ Bayonet | Night"
+    assert client.get("/items/999999/history").status_code == 404
