@@ -1,7 +1,7 @@
 """Jogos do time do coração pelo football-data.org (v4).
 
 Precisa de um token gratuito (FOOTBALL_DATA_TOKEN). O plano grátis permite 10 chamadas por minuto;
-este coletor faz no máximo 2 por rodada.
+este coletor faz no máximo 3 por rodada.
 """
 
 import logging
@@ -70,6 +70,28 @@ def _team_id(client: httpx.Client, headers: dict) -> int | None:
     return team_id
 
 
+def only_team(data: dict, team_id: int) -> dict:
+    matches = [
+        m
+        for m in data.get("matches", [])
+        if team_id in {(m.get("homeTeam") or {}).get("id"), (m.get("awayTeam") or {}).get("id")}
+    ]
+    return {"matches": matches}
+
+
+def _matches(client: httpx.Client, headers: dict, team_id: int) -> dict:
+    """Tenta os jogos do time (todas as competições). O plano grátis às vezes responde 403 aqui,
+    porque o time joga torneios fora do plano; aí usa os jogos da competição e filtra o time."""
+    resp = client.get(f"{API}/teams/{team_id}/matches", headers=headers, params={"limit": 100})
+    if resp.status_code != 403:
+        resp.raise_for_status()
+        return resp.json()
+    log.info("football-data: jogos do time bloqueados no plano, usando %s", settings.football_data_competition)
+    resp = client.get(f"{API}/competitions/{settings.football_data_competition}/matches", headers=headers)
+    resp.raise_for_status()
+    return only_team(resp.json(), team_id)
+
+
 def collect(client: httpx.Client) -> list[CollectedEvent]:
     if not settings.football_data_token or not settings.favorite_team.strip():
         return []
@@ -77,8 +99,6 @@ def collect(client: httpx.Client) -> list[CollectedEvent]:
     team_id = _team_id(client, headers)
     if team_id is None:
         return []
-    resp = client.get(f"{API}/teams/{team_id}/matches", headers=headers, params={"limit": 100})
-    resp.raise_for_status()
-    events = parse_matches(resp.json())
+    events = parse_matches(_matches(client, headers, team_id))
     log.info("Futebol: %d jogos de %s", len(events), settings.favorite_team)
     return events
