@@ -39,6 +39,10 @@ class Settings(BaseSettings):
     football_data_team_id: str = ""
     football_data_competition: str = "BSA"
 
+    # Agenda de CS (partidas dos times de CS_TEAMS) e de UFC; sem chave, cada uma fica desligada
+    pandascore_token: str = ""
+    ufcalendar_api_key: str = ""
+
     # Times de CS em destaque: notícias que citam algum deles ganham a categoria "cs-br"
     cs_teams: str = "FURIA,MIBR,paiN,Imperial,Fluxo,ODDIK,Legacy,RED Canids,Sharks"
 

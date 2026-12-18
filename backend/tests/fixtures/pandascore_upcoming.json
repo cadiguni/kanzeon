@@ -1,0 +1,13 @@
+[
+ {"id": 1001, "name": "Upper bracket final: FURIA vs Vitality", "begin_at": "2027-01-20T18:30:00Z", "scheduled_at": "2027-01-20T18:30:00Z", "status": "not_started",
+  "opponents": [{"type": "Team", "opponent": {"id": 1, "name": "FURIA", "acronym": "FUR"}}, {"type": "Team", "opponent": {"id": 2, "name": "Vitality", "acronym": "VIT"}}],
+  "league": {"id": 10, "name": "BLAST"}, "serie": {"id": 20, "full_name": "Premier Spring Final 2027"}, "tournament": {"id": 30, "name": "Playoffs"},
+  "streams_list": [{"raw_url": "https://twitch.tv/blastpremier", "language": "en", "main": true, "official": true}, {"raw_url": "https://twitch.tv/gaules", "language": "pt", "main": false, "official": false}]},
+ {"id": 1002, "name": "NAVI vs G2", "begin_at": null, "scheduled_at": "2027-01-21T15:00:00Z", "status": "not_started",
+  "opponents": [{"type": "Team", "opponent": {"id": 3, "name": "Natus Vincere"}}, {"type": "Team", "opponent": {"id": 4, "name": "G2"}}],
+  "league": {"id": 10, "name": "BLAST"}, "serie": {"id": 20, "full_name": "Premier Spring Final 2027"}, "streams_list": []},
+ {"id": 1003, "name": "paiN vs MIBR", "begin_at": null, "scheduled_at": "2027-01-22T21:00:00Z", "status": "not_started",
+  "opponents": [{"type": "Team", "opponent": {"id": 5, "name": "paiN Gaming"}}, {"type": "Team", "opponent": {"id": 6, "name": "MIBR"}}],
+  "league": {"id": 11, "name": "CBCS"}, "serie": null, "streams_list": [{"raw_url": "https://twitch.tv/cbcs", "language": "en", "main": true}]},
+ {"id": 1004, "name": "Round 5: TBD vs TBD", "begin_at": null, "scheduled_at": "2027-01-23T21:00:00Z", "status": "not_started", "opponents": []}
+]
