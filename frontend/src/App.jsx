@@ -9,6 +9,7 @@ const SOURCES = [
   { id: "skins", label: "Facas CS" },
   { id: "news", label: "Notícias" },
 ];
+const TEAM_CATEGORY = "meu-time";
 
 const money = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const date = (v) => (v ? new Date(v).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "");
@@ -16,7 +17,7 @@ const date = (v) => (v ? new Date(v).toLocaleString("pt-BR", { dateStyle: "short
 function ItemCard({ item }) {
   return (
     <li className="card">
-      <span className={`tag tag-${item.source}`}>{item.category}</span>
+      <span className={`tag tag-${item.source}`}>{item.category === TEAM_CATEGORY ? "meu time" : item.category}</span>
       <a href={item.url} target="_blank" rel="noreferrer">{item.title}</a>
       <span className="meta">
         {item.price != null && <strong>{money(item.price)}</strong>}
@@ -34,6 +35,7 @@ export default function App() {
   const [error, setError] = useState(null);
   const [showAlerts, setShowAlerts] = useState(false);
   const [unseen, setUnseen] = useState(0);
+  const [team, setTeam] = useState(null);
 
   const set = (patch) => setFilters((f) => ({ ...f, ...patch }));
 
@@ -50,12 +52,16 @@ export default function App() {
 
   useEffect(() => {
     api.categories().then(setCategories, () => {});
+    api.settings().then((s) => setTeam(s.favorite_team), () => {});
     refreshUnseen();
     const timer = setInterval(refreshUnseen, 60_000);
     return () => clearInterval(timer);
   }, [refreshUnseen]);
 
-  const visibleCategories = categories.filter((c) => !filters.source || c.source === filters.source);
+  const onTeamTab = filters.source === "news" && filters.category === TEAM_CATEGORY;
+  const visibleCategories = categories.filter(
+    (c) => (!filters.source || c.source === filters.source) && c.category !== TEAM_CATEGORY
+  );
   const priced = filters.source !== "news";
 
   return (
@@ -71,10 +77,15 @@ export default function App() {
 
       <nav className="tabs">
         {SOURCES.map((s) => (
-          <button key={s.id} className={filters.source === s.id ? "active" : ""} onClick={() => set({ source: s.id, category: "" })}>
+          <button key={s.id} className={filters.source === s.id && !onTeamTab ? "active" : ""} onClick={() => set({ source: s.id, category: "" })}>
             {s.label}
           </button>
         ))}
+        {team && (
+          <button className={onTeamTab ? "active team" : "team"} onClick={() => set({ source: "news", category: TEAM_CATEGORY })}>
+            {team}
+          </button>
+        )}
       </nav>
 
       <div className="filters">
@@ -84,7 +95,7 @@ export default function App() {
         )}
       </div>
 
-      <div className="chips">
+      {!onTeamTab && <div className="chips">
         {visibleCategories.map((c) => (
           <button
             key={`${c.source}-${c.category}`}
@@ -94,7 +105,7 @@ export default function App() {
             {c.category} <small>{c.count}</small>
           </button>
         ))}
-      </div>
+      </div>}
 
       {error && <p className="empty">{error}</p>}
       {!error && items.length === 0 && <p className="empty">Nada por aqui. Ajuste os filtros ou espere a próxima coleta.</p>}

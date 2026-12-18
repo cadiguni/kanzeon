@@ -17,6 +17,9 @@ class Settings(BaseSettings):
     skin_currency: str = "BRL"
     skin_max_price: float = 800.0
 
+    # Time do coração: ganha uma aba própria com notícias só dele (vazio = desliga)
+    favorite_team: str = "Grêmio"
+
     @property
     def steam_genre_list(self) -> list[str]:
         return _csv(self.steam_genres)

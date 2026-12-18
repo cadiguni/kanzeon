@@ -72,6 +72,7 @@ def test_news_parses_feed_and_skips_entries_without_link():
 
 def test_news_collect_survives_broken_feed(monkeypatch):
     monkeypatch.setattr(news, "FEEDS", {"devops": ["https://ok.test/feed", "https://down.test/feed"]})
+    monkeypatch.setattr(news.settings, "favorite_team", "")
 
     def handler(request: httpx.Request) -> httpx.Response:
         if request.url.host == "down.test":
@@ -80,3 +81,27 @@ def test_news_collect_survives_broken_feed(monkeypatch):
 
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
         assert len(news.collect(client)) == 1
+
+
+def test_team_feed_is_added_with_its_own_category(monkeypatch):
+    monkeypatch.setattr(news, "FEEDS", {})
+    monkeypatch.setattr(news.settings, "favorite_team", "Grêmio")
+    feeds = news.feeds_to_collect()
+    assert list(feeds) == ["meu-time"]
+    assert feeds["meu-time"][0].startswith("https://news.google.com/rss/search?q=%22Gr%C3%AAmio%22+futebol")
+
+    seen = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request.url.host)
+        return httpx.Response(200, content=(FIXTURES / "feed.xml").read_bytes())
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        items = news.collect(client)
+    assert seen == ["news.google.com"]
+    assert [i.category for i in items] == ["meu-time"]
+
+
+def test_team_feed_can_be_turned_off(monkeypatch):
+    monkeypatch.setattr(news.settings, "favorite_team", " ")
+    assert "meu-time" not in news.feeds_to_collect()

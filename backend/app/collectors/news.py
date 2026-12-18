@@ -3,10 +3,13 @@
 import logging
 from datetime import datetime, timezone
 
+from urllib.parse import urlencode
+
 import feedparser
 import httpx
 
 from app.collectors import CollectedItem
+from app.config import settings
 
 log = logging.getLogger(__name__)
 
@@ -21,6 +24,20 @@ FEEDS: dict[str, list[str]] = {
     ],
 }
 MAX_PER_FEED = 20
+TEAM_CATEGORY = "meu-time"
+
+
+def team_feed_url(team: str) -> str:
+    """Busca do Google News em português, funciona para qualquer time."""
+    query = urlencode({"q": f'"{team}" futebol', "hl": "pt-BR", "gl": "BR", "ceid": "BR:pt-419"})
+    return f"https://news.google.com/rss/search?{query}"
+
+
+def feeds_to_collect() -> dict[str, list[str]]:
+    feeds = dict(FEEDS)
+    if settings.favorite_team.strip():
+        feeds[TEAM_CATEGORY] = [team_feed_url(settings.favorite_team.strip())]
+    return feeds
 
 
 def _published(entry) -> datetime | None:
@@ -50,7 +67,7 @@ def parse_feed(content: bytes, category: str) -> list[CollectedItem]:
 
 def collect(client: httpx.Client) -> list[CollectedItem]:
     items = []
-    for category, urls in FEEDS.items():
+    for category, urls in feeds_to_collect().items():
         for url in urls:
             try:
                 resp = client.get(url)

@@ -36,3 +36,5 @@ button.active, .chip.active { background: var(--accent); border-color: var(--acc
 .alerts { background: #13161c; border: 1px solid #2a2f3a; border-radius: 12px; padding: 0 1rem 1rem; margin-top: 1rem; }
 .empty { color: var(--muted); }
 .error { color: var(--danger); }
+.tabs .team { margin-left: auto; border-color: #2b6cb0; }
+.tabs .team.active { background: #0d80bf; border-color: #0d80bf; }
