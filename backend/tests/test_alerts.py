@@ -21,20 +21,6 @@ def test_matches_respects_price_and_source():
     assert not matches(Alert(term="karambit", max_price=800), item(price=None))
 
 
-@pytest.fixture
-def client():
-    from fastapi.testclient import TestClient
-    from sqlalchemy import text
-
-    from app.db import engine
-    from app.main import app
-
-    with TestClient(app) as c:
-        with engine.begin() as conn:
-            conn.execute(text("TRUNCATE items, alerts, alert_hits RESTART IDENTITY CASCADE"))
-        yield c
-
-
 @pytest.mark.db
 def test_feed_filters_and_alert_flow(client):
     from app.alerts import check_alerts

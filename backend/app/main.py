@@ -1,5 +1,5 @@
 from contextlib import asynccontextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
@@ -8,7 +8,7 @@ from sqlalchemy import func, or_, select, update
 
 from app.alerts import FRESH_WINDOW
 from app.config import settings
-from app.db import Alert, AlertHit, Item, SessionLocal, init_db
+from app.db import Alert, AlertHit, Event, Item, SessionLocal, init_db
 
 # Fontes com preço: só mostramos o que foi visto na última coleta recente
 PRICED_SOURCES = ("steam", "skins")
@@ -79,6 +79,31 @@ def list_items(
         query = query.order_by(func.coalesce(Item.published_at, Item.collected_at).desc())
     with SessionLocal() as session:
         return [item_dict(i) for i in session.scalars(query.limit(limit))]
+
+
+@app.get("/events")
+def list_events(sport: str | None = None, days: int = Query(default=30, ge=1, le=365)) -> list[dict]:
+    """Próximos compromissos. Mantém por 3 horas o que já começou, para ver o que está rolando."""
+    now = datetime.now(timezone.utc)
+    query = (
+        select(Event)
+        .where(Event.starts_at >= now - timedelta(hours=3), Event.starts_at <= now + timedelta(days=days))
+        .order_by(Event.starts_at)
+    )
+    if sport:
+        query = query.where(Event.sport == sport)
+    with SessionLocal() as session:
+        return [
+            {
+                "id": e.id,
+                "sport": e.sport,
+                "title": e.title,
+                "details": e.details,
+                "url": e.url,
+                "starts_at": e.starts_at,
+            }
+            for e in session.scalars(query)
+        ]
 
 
 @app.get("/categories")

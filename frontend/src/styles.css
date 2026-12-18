@@ -38,3 +38,10 @@ button.active, .chip.active { background: var(--accent); border-color: var(--acc
 .error { color: var(--danger); }
 .tabs .team { margin-left: auto; border-color: #2b6cb0; }
 .tabs .team.active { background: #0d80bf; border-color: #0d80bf; }
+.day h3 { margin: 1.5rem 0 0; font-size: 0.95rem; color: var(--muted); }
+.day h3::first-letter { text-transform: uppercase; }
+.card.live { outline: 1px solid var(--news); }
+.tag-sport-f1 { color: #ff5f5f; }
+.tag-sport-ufc { color: #ffb86b; }
+.tag-sport-futebol { color: var(--news); }
+.tag-sport-cs { color: var(--skins); }
