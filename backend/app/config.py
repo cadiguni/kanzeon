@@ -33,6 +33,12 @@ class Settings(BaseSettings):
     # Fuso usado nos horários das mensagens
     timezone: str = "America/Sao_Paulo"
 
+    # Agenda do time pelo football-data.org (sem token, a agenda de futebol fica desligada)
+    football_data_token: str = ""
+    # ID do time no football-data.org; vazio = procura FAVORITE_TEAM na competição abaixo
+    football_data_team_id: str = ""
+    football_data_competition: str = "BSA"
+
     # Times de CS em destaque: notícias que citam algum deles ganham a categoria "cs-br"
     cs_teams: str = "FURIA,MIBR,paiN,Imperial,Fluxo,ODDIK,Legacy,RED Canids,Sharks"
 

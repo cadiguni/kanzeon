@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { api } from "./api.js";
 import Agenda from "./Agenda.jsx";
 import AlertsPanel from "./AlertsPanel.jsx";
+import PriceChart from "./PriceChart.jsx";
 import "./styles.css";
 
 const SOURCES = [
@@ -16,6 +17,7 @@ const money = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "B
 const date = (v) => (v ? new Date(v).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "");
 
 function ItemCard({ item }) {
+  const [open, setOpen] = useState(false);
   return (
     <li className="card">
       <span className={`tag tag-${item.source}`}>{item.category === TEAM_CATEGORY ? "meu time" : item.category}</span>
@@ -24,7 +26,13 @@ function ItemCard({ item }) {
         {item.price != null && <strong>{money(item.price)}</strong>}
         {item.discount_percent ? <span className="discount">-{item.discount_percent}%</span> : null}
         {item.source === "news" && date(item.published_at ?? item.collected_at)}
+        {item.price != null && (
+          <button className="link" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
+            {open ? "fechar" : "histórico"}
+          </button>
+        )}
       </span>
+      {open && <PriceChart itemId={item.id} />}
     </li>
   );
 }

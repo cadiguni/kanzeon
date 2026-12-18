@@ -7,7 +7,7 @@ from apscheduler.schedulers.blocking import BlockingScheduler
 
 from app.alerts import check_alerts
 from app.collectors import news, skins, steam
-from app.collectors.agenda import f1
+from app.collectors.agenda import f1, futebol
 from app.config import settings
 from app.db import SessionLocal, init_db
 from app.notify import notify_alert_hits, notify_upcoming_events
@@ -17,7 +17,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 log = logging.getLogger("worker")
 
 COLLECTORS = {"steam": steam.collect, "skins": skins.collect, "news": news.collect}
-AGENDA_COLLECTORS = {"f1": f1.collect}
+AGENDA_COLLECTORS = {"f1": f1.collect, "futebol": futebol.collect}
 HEADERS = {"User-Agent": "kanzeon/0.1 (projeto pessoal)"}
 
 

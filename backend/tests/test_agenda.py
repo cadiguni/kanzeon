@@ -52,3 +52,54 @@ def test_events_endpoint_lists_upcoming_in_order(client):
     # Horário mudou: atualiza em vez de duplicar
     save_events([CollectedEvent("f1", "e:race", "GP", now + timedelta(days=3), "Corrida")])
     assert len(client.get("/events", params={"sport": "f1"}).json()) == 1
+
+
+def test_futebol_finds_team_ignoring_accents():
+    from app.collectors.agenda import futebol
+
+    teams = json.loads((FIXTURES / "fd_teams.json").read_text())
+    assert futebol.find_team_id(teams, "Grêmio") == 1767
+    assert futebol.find_team_id(teams, "gremio") == 1767
+    assert futebol.find_team_id(teams, "Internacional") == 6684
+    assert futebol.find_team_id(teams, "Palmeiras") is None
+
+
+def test_futebol_keeps_only_upcoming_matches():
+    from app.collectors.agenda import futebol
+
+    data = json.loads((FIXTURES / "fd_matches.json").read_text())
+    events = futebol.parse_matches(data, now=datetime(2027, 1, 20, tzinfo=timezone.utc))
+    assert [(e.title, e.details) for e in events] == [
+        ("Nacional x Grêmio", "Copa Libertadores"),
+        ("Grêmio x A definir", "Campeonato Brasileiro Série A"),
+    ]
+    assert events[0].starts_at == datetime(2027, 2, 1, 23, 30, tzinfo=timezone.utc)
+
+
+def test_futebol_collect_resolves_team_once_and_sends_token(monkeypatch):
+    from app.collectors.agenda import futebol
+
+    monkeypatch.setattr(futebol.settings, "football_data_token", "tok")
+    monkeypatch.setattr(futebol.settings, "favorite_team", "Grêmio")
+    monkeypatch.setattr(futebol.settings, "football_data_team_id", "")
+    monkeypatch.setattr(futebol, "_team_id_cache", {})
+    paths = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.headers["X-Auth-Token"] == "tok"
+        paths.append(request.url.path)
+        fixture = "fd_teams.json" if request.url.path.endswith("/teams") else "fd_matches.json"
+        return httpx.Response(200, content=(FIXTURES / fixture).read_bytes())
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        futebol.collect(client)
+        futebol.collect(client)
+    assert paths == ["/v4/competitions/BSA/teams", "/v4/teams/1767/matches", "/v4/teams/1767/matches"]
+
+
+def test_futebol_is_off_without_token(monkeypatch):
+    from app.collectors.agenda import futebol
+
+    monkeypatch.setattr(futebol.settings, "football_data_token", "")
+    with httpx.Client(transport=httpx.MockTransport(lambda r: pytest.fail("não devia chamar"))) as client:
+        assert futebol.collect(client) == []

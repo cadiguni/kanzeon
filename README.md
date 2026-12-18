@@ -77,7 +77,11 @@ Os feeds de notícias ficam em `backend/app/collectors/news.py` (`FEEDS`).
 
 ## Agenda
 
-A aba **Agenda** (ou `http://localhost:5173/#agenda`) mostra os próximos 30 dias agrupados por dia, no fuso do navegador. Por enquanto traz o calendário da F1 (classificação, sprint e corrida) pela API gratuita da [Jolpica](https://github.com/jolpica/jolpica-f1). Futebol, UFC e CS entram em seguida.
+A aba **Agenda** (ou `http://localhost:5173/#agenda`) mostra os próximos 30 dias agrupados por dia, no fuso do navegador. Fontes:
+
+- **F1**: classificação, sprint e corrida pela API gratuita da [Jolpica](https://github.com/jolpica/jolpica-f1), sem chave.
+- **Futebol**: jogos do `FAVORITE_TEAM` em todas as competições do seu plano no [football-data.org](https://www.football-data.org). Precisa de `FOOTBALL_DATA_TOKEN`; o time é encontrado pelo nome na competição `FOOTBALL_DATA_COMPETITION` (padrão `BSA`, o Brasileirão) ou direto por `FOOTBALL_DATA_TEAM_ID`.
+- UFC e CS entram em seguida.
 
 ## Alertas de preço
 
@@ -99,6 +103,10 @@ O worker manda uma mensagem quando um alerta de preço dispara e `EVENT_REMINDER
 2. Copie a URL para `DISCORD_WEBHOOK_URL`.
 
 Depois de reiniciar (`docker compose up -d`), use o botão **Testar notificação** no painel de Alertas ou `curl -X POST localhost:8000/notifications/test`.
+
+## Histórico de preços
+
+Cada oferta da Steam e cada faca guarda um ponto sempre que o preço muda. No feed, clique em **histórico** para ver o gráfico em degraus, com o preço atual, o mínimo, um tooltip ao passar o mouse e a tabela com todos os pontos (`GET /items/{id}/history`).
 
 ## Testes
 
@@ -125,4 +133,4 @@ O CI roda tudo isso a cada push e PR (`.github/workflows/ci.yml`).
 - [x] Aba do time do coração
 - [x] CI, README e Terraform opcional
 - [x] Notificações no Telegram e no Discord
-- [ ] Histórico de preço com gráfico
+- [x] Histórico de preço com gráfico

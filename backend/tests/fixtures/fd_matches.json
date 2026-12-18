@@ -1,0 +1,10 @@
+{"filters": {}, "resultSet": {"count": 4}, "matches": [
+ {"id": 1, "utcDate": "2027-01-10T22:00:00Z", "status": "FINISHED", "competition": {"id": 2013, "name": "Campeonato Brasileiro Série A", "code": "BSA"},
+  "homeTeam": {"id": 1767, "name": "Grêmio FBPA", "shortName": "Grêmio", "tla": "GRE"}, "awayTeam": {"id": 6684, "name": "SC Internacional", "shortName": "Internacional", "tla": "INT"}},
+ {"id": 2, "utcDate": "2027-02-01T23:30:00Z", "status": "TIMED", "competition": {"id": 2152, "name": "Copa Libertadores", "code": "CLI"},
+  "homeTeam": {"id": 1, "name": "Club Nacional", "shortName": "Nacional", "tla": "NAC"}, "awayTeam": {"id": 1767, "name": "Grêmio FBPA", "shortName": "Grêmio", "tla": "GRE"}},
+ {"id": 3, "utcDate": "2027-02-05T19:00:00Z", "status": "SCHEDULED", "competition": {"id": 2013, "name": "Campeonato Brasileiro Série A", "code": "BSA"},
+  "homeTeam": {"id": 1767, "name": "Grêmio FBPA", "shortName": "Grêmio", "tla": "GRE"}, "awayTeam": {"id": null, "name": null, "shortName": null, "tla": null}},
+ {"id": 4, "utcDate": "2027-02-08T19:00:00Z", "status": "POSTPONED", "competition": {"id": 2013, "name": "Campeonato Brasileiro Série A", "code": "BSA"},
+  "homeTeam": {"id": 1766, "name": "CA Mineiro", "shortName": "Mineiro", "tla": "CAM"}, "awayTeam": {"id": 1767, "name": "Grêmio FBPA", "shortName": "Grêmio", "tla": "GRE"}}
+]}
