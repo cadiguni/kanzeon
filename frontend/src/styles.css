@@ -38,6 +38,27 @@ button.active, .chip.active { background: var(--accent); border-color: var(--acc
 .error { color: var(--danger); }
 .tabs .team { margin-left: auto; border-color: #2b6cb0; }
 .tabs .team.active { background: #0d80bf; border-color: #0d80bf; }
+.chart { grid-column: 1 / -1; position: relative; }
+.chart svg { width: 100%; height: auto; display: block; touch-action: none; }
+.chart .grid { stroke: #2a2f3a; stroke-width: 1; }
+.chart .axis { fill: var(--muted); font-size: 11px; }
+.chart .label { fill: var(--muted); font-size: 12px; }
+.chart .label.strong { fill: var(--text); font-weight: 600; }
+.chart .price-line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+.chart .price-dot { fill: var(--accent); stroke: var(--panel); stroke-width: 2; }
+.chart .price-dot.active { fill: #fff; stroke: var(--accent); }
+.chart .crosshair { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.chart .tooltip {
+  position: absolute; top: 0; transform: translateX(-50%); pointer-events: none;
+  background: #0b0d11; border: 1px solid #2a2f3a; border-radius: 6px; padding: 0.3rem 0.5rem;
+  display: flex; flex-direction: column; font-size: 12px; white-space: nowrap;
+}
+.chart .tooltip span { color: var(--muted); }
+.chart details { margin-top: 0.25rem; font-size: 13px; color: var(--muted); }
+.chart table { border-collapse: collapse; margin-top: 0.25rem; }
+.chart td, .chart th { padding: 0.15rem 0.75rem 0.15rem 0; text-align: left; }
+.chart-msg { grid-column: 1 / -1; margin: 0; font-size: 13px; }
+button.link { border: none; background: none; padding: 0; color: var(--accent); text-decoration: underline; }
 .day h3 { margin: 1.5rem 0 0; font-size: 0.95rem; color: var(--muted); }
 .day h3::first-letter { text-transform: uppercase; }
 .card.live { outline: 1px solid var(--news); }

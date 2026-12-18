@@ -15,6 +15,7 @@ export const api = {
     return request(`/items?${qs}`);
   },
   categories: () => request("/categories"),
+  history: (id) => request(`/items/${id}/history`),
   events: (params) => {
     const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== "" && v != null));
     return request(`/events?${qs}`);
