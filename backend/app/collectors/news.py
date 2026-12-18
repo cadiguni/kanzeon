@@ -1,8 +1,8 @@
 """Notícias por RSS. Para adicionar ou trocar uma fonte, edite FEEDS."""
 
 import logging
+import re
 from datetime import datetime, timezone
-
 from urllib.parse import urlencode
 
 import feedparser
@@ -17,6 +17,7 @@ FEEDS: dict[str, list[str]] = {
     "futebol": ["https://ge.globo.com/rss/ge/futebol/"],
     "ufc": ["https://www.mmafighting.com/rss/current"],
     "f1": ["https://www.formula1.com/en/latest/all.xml"],
+    "cs": ["https://www.hltv.org/rss/news"],
     "devops": [
         "https://devops.com/feed/",
         "https://kubernetes.io/feed.xml",
@@ -25,6 +26,19 @@ FEEDS: dict[str, list[str]] = {
 }
 MAX_PER_FEED = 20
 TEAM_CATEGORY = "meu-time"
+CS_HIGHLIGHT_CATEGORY = "cs-br"
+
+
+def mentions_any(title: str, names: list[str]) -> bool:
+    """Procura os nomes como palavra inteira, sem diferenciar maiúsculas (paiN não bate em "pain" dentro de outra palavra)."""
+    return any(re.search(rf"\b{re.escape(name)}\b", title, re.IGNORECASE) for name in names)
+
+
+def highlight_cs(items: list[CollectedItem], teams: list[str]) -> list[CollectedItem]:
+    for item in items:
+        if item.category == "cs" and mentions_any(item.title, teams):
+            item.category = CS_HIGHLIGHT_CATEGORY
+    return items
 
 
 def team_feed_url(team: str) -> str:
@@ -75,5 +89,6 @@ def collect(client: httpx.Client) -> list[CollectedItem]:
                 items.extend(parse_feed(resp.content, category))
             except httpx.HTTPError as exc:
                 log.warning("Feed %s falhou: %s", url, exc)
+    highlight_cs(items, settings.cs_team_list)
     log.info("Notícias: %d itens", len(items))
     return items
