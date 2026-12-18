@@ -70,8 +70,31 @@ def test_news_parses_feed_and_skips_entries_without_link():
     assert items[0].published_at.year == 2026
 
 
+def test_news_long_ids_are_hashed_and_fit_the_column():
+    long_id = "CBMi" + "x" * 400
+    feed = (
+        '<?xml version="1.0"?><rss version="2.0"><channel><title>t</title>'
+        f'<item><title>{"T" * 700}</title><link>https://news.google.com/rss/articles/{long_id}</link>'
+        f"<guid>{long_id}</guid></item></channel></rss>"
+    ).encode()
+    [item] = news.parse_feed(feed, "meu-time")
+    assert item.external_id.startswith("news:sha1:")
+    assert len(item.external_id) <= 255
+    assert item.external_id == news.parse_feed(feed, "meu-time")[0].external_id
+    assert len(item.title) == 500
+    assert news.external_id("k8s-136") == "news:k8s-136"
+
+
+def test_ufc_also_comes_from_google_news(monkeypatch):
+    monkeypatch.setattr(news.settings, "favorite_team", "")
+    urls = news.feeds_to_collect()["ufc"]
+    assert any(u.startswith("https://news.google.com/rss/search?q=UFC") for u in urls)
+    assert news.FEEDS["ufc"] == ["https://www.mmafighting.com/rss/index.xml"]
+
+
 def test_news_collect_survives_broken_feed(monkeypatch):
     monkeypatch.setattr(news, "FEEDS", {"devops": ["https://ok.test/feed", "https://down.test/feed"]})
+    monkeypatch.setattr(news, "GOOGLE_NEWS_SEARCHES", {})
     monkeypatch.setattr(news.settings, "favorite_team", "")
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -85,6 +108,7 @@ def test_news_collect_survives_broken_feed(monkeypatch):
 
 def test_team_feed_is_added_with_its_own_category(monkeypatch):
     monkeypatch.setattr(news, "FEEDS", {})
+    monkeypatch.setattr(news, "GOOGLE_NEWS_SEARCHES", {})
     monkeypatch.setattr(news.settings, "favorite_team", "Grêmio")
     feeds = news.feeds_to_collect()
     assert list(feeds) == ["meu-time"]

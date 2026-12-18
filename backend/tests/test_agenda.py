@@ -97,6 +97,32 @@ def test_futebol_collect_resolves_team_once_and_sends_token(monkeypatch):
     assert paths == ["/v4/competitions/BSA/teams", "/v4/teams/1767/matches", "/v4/teams/1767/matches"]
 
 
+def test_futebol_falls_back_to_competition_matches_on_403(monkeypatch):
+    from app.collectors.agenda import futebol
+
+    monkeypatch.setattr(futebol.settings, "football_data_token", "tok")
+    monkeypatch.setattr(futebol.settings, "favorite_team", "Grêmio")
+    monkeypatch.setattr(futebol.settings, "football_data_team_id", "1767")
+    monkeypatch.setattr(futebol.settings, "football_data_competition", "BSA")
+    paths = []
+    data = json.loads((FIXTURES / "fd_matches.json").read_text())
+    other = {"id": 999, "utcDate": "2030-01-01T00:00:00Z", "status": "SCHEDULED",
+             "homeTeam": {"id": 1, "name": "A"}, "awayTeam": {"id": 2, "name": "B"}}
+    data["matches"].append(other)
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        paths.append(request.url.path)
+        if request.url.path.startswith("/v4/teams/"):
+            return httpx.Response(403, json={"message": "restricted"})
+        return httpx.Response(200, json=data)
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        events = futebol.collect(client)
+    assert paths == ["/v4/teams/1767/matches", "/v4/competitions/BSA/matches"]
+    assert events
+    assert all("football-data:999" != e.external_id for e in events)
+
+
 def test_futebol_is_off_without_token(monkeypatch):
     from app.collectors.agenda import futebol
 
