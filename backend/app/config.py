@@ -24,6 +24,12 @@ class Settings(BaseSettings):
     # Time do coração: ganha uma aba própria com notícias só dele (vazio = desliga)
     favorite_team: str = "Grêmio"
 
+    # Agenda do time pelo football-data.org (sem token, a agenda de futebol fica desligada)
+    football_data_token: str = ""
+    # ID do time no football-data.org; vazio = procura FAVORITE_TEAM na competição abaixo
+    football_data_team_id: str = ""
+    football_data_competition: str = "BSA"
+
     @property
     def steam_genre_list(self) -> list[str]:
         return _csv(self.steam_genres)
