@@ -67,7 +67,7 @@ export default function App() {
   return (
     <main>
       <header>
-        <h1>radar</h1>
+        <h1>kanzeon</h1>
         <button className="bell" onClick={() => setShowAlerts((v) => !v)}>
           Alertas {unseen > 0 && <span className="badge">{unseen}</span>}
         </button>

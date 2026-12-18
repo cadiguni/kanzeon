@@ -1,6 +1,50 @@
-# radar
+# kanzeon
 
-Agregador pessoal que fica de olho em ofertas da Steam, preços de skins de CS (principalmente facas) e notícias de futebol, UFC, F1 e DevOps.
+[![CI](https://github.com/cadiguni/kanzeon/actions/workflows/ci.yml/badge.svg)](https://github.com/cadiguni/kanzeon/actions/workflows/ci.yml)
+
+Agregador pessoal que fica de olho no que me interessa: ofertas da Steam por gênero, facas de CS2 com preço baixo e notícias de futebol, UFC, F1 e DevOps, com uma aba só para o meu time. Avisa quando um item cai abaixo do preço que eu defini.
+
+![Tela do kanzeon](docs/screenshot.png)
+
+## Destaques
+
+- **Coleta periódica** de 3 tipos de fonte: API da loja Steam, API pública do Skinport e feeds RSS (incluindo Google News para o time do coração).
+- **Alertas de preço** que disparam uma vez por item, direto pela tela.
+- **Tudo em Docker Compose**: um comando sobe banco, API, worker e front.
+- **CI no GitHub Actions**: testes com Postgres real, build do front, build das imagens e validação do Terraform.
+- **Infra como código** opcional para Azure Container Apps, pronta para aplicar quando houver uma assinatura.
+
+## Stack
+
+| Camada | Tecnologia |
+|---|---|
+| API e worker | Python 3.13, FastAPI, SQLAlchemy 2, APScheduler, httpx |
+| Banco | PostgreSQL 17 |
+| Front | React 19, Vite |
+| Infra | Docker Compose, GitHub Actions, Terraform (azurerm) |
+
+## Arquitetura
+
+```mermaid
+flowchart LR
+    subgraph Fontes
+        S[Loja Steam]
+        K[Skinport]
+        R[Feeds RSS e Google News]
+    end
+    S & K & R --> W[worker<br/>coleta a cada 30 min]
+    W --> DB[(PostgreSQL)]
+    W -->|confere alertas| DB
+    DB --> API[API FastAPI]
+    API --> WEB[Front React]
+```
+
+| Serviço | Pasta | Papel |
+|---|---|---|
+| `db` | - | PostgreSQL 17 |
+| `api` | `backend/` | FastAPI: `/items`, `/categories`, `/alerts`, `/settings`, `/health` |
+| `worker` | `backend/` | Roda os coletores e confere os alertas a cada `COLLECT_INTERVAL_MINUTES` |
+| `web` | `frontend/` | Feed com abas, filtros e painel de alertas |
 
 ## Rodando
 
@@ -12,39 +56,26 @@ docker compose up --build
 ```
 
 - Front: http://localhost:5173
-- API: http://localhost:8000 (docs em http://localhost:8000/docs)
+- API: http://localhost:8000 (documentação interativa em http://localhost:8000/docs)
 
-## Arquitetura
-
-```
-worker (coletores) ──> Postgres <── API (FastAPI) <── front (React)
-```
-
-| Serviço | Pasta | Papel |
-|---|---|---|
-| `db` | - | Postgres 17 |
-| `api` | `backend/` | FastAPI, expõe `/items` e `/health` |
-| `worker` | `backend/` | Roda os coletores a cada `COLLECT_INTERVAL_MINUTES` |
-| `web` | `frontend/` | Feed com filtros |
-
-Escopo detalhado em [docs/SCOPE.md](docs/SCOPE.md).
-
-## Configurando as fontes
+## Configuração
 
 No `.env`:
 
 | Variável | Para quê | Padrão |
 |---|---|---|
+| `FAVORITE_TEAM` | Time com aba própria de notícias; vazio desliga | `Grêmio` |
 | `STEAM_GENRES` | Gêneros da Steam (em inglês) que entram no feed; vazio = todos | `RPG,Strategy,Action,Indie,Simulation` |
 | `SKIN_MAX_PRICE` | Só mostra facas com preço mínimo até esse valor | `800` |
 | `SKIN_CURRENCY` | Moeda dos preços de skins | `BRL` |
 | `COLLECT_INTERVAL_MINUTES` | Intervalo entre coletas | `30` |
+| `CORS_ORIGINS` | Endereços do front que podem chamar a API | `http://localhost:5173` |
 
 Os feeds de notícias ficam em `backend/app/collectors/news.py` (`FEEDS`).
 
 ## Alertas de preço
 
-Clique em **Alertas** no topo da tela e crie um alerta com um termo (ex: `karambit`), um preço máximo e a fonte. Depois de cada coleta, o worker procura itens com todas as palavras do termo no título e preço até o limite. Cada item dispara uma vez por alerta, e o número de alertas novos aparece no botão.
+Clique em **Alertas** e crie um alerta com um termo (ex: `karambit`), um preço máximo e a fonte. Depois de cada coleta, o worker procura itens com todas as palavras do termo no título e preço até o limite. Cada item dispara uma vez por alerta, e o número de alertas novos aparece no botão.
 
 Ofertas e preços que não aparecem numa coleta há mais de 1 dia saem do feed e não disparam alertas.
 
@@ -53,13 +84,24 @@ Ofertas e preços que não aparecem numa coleta há mais de 1 dia saem do feed e
 ```bash
 cd backend
 pip install -r requirements-dev.txt
-pytest                      # testes sem banco
-TEST_DATABASE_URL=postgresql+psycopg://radar:radar@localhost:5432/radar pytest   # inclui API e alertas
+pytest   # sem banco, os testes de API são pulados
+
+# com o Postgres do compose rodando:
+TEST_DATABASE_URL=postgresql+psycopg://kanzeon:kanzeon@localhost:5432/kanzeon pytest
 ```
+
+O CI roda tudo isso a cada push e PR (`.github/workflows/ci.yml`).
+
+## Deploy no Azure (opcional)
+
+`infra/azure/` tem o Terraform para subir o projeto em Azure Container Apps, com Azure Container Registry, PostgreSQL Flexible Server e Log Analytics. Nada é aplicado automaticamente: o CI só roda `fmt` e `validate`. Os passos e o custo estimado estão em [infra/azure/README.md](infra/azure/README.md).
 
 ## Roadmap
 
-- [x] Passo 1: escopo, stack e esqueleto com Docker Compose
-- [x] Passo 2: coletores (Steam, skins, notícias)
-- [x] Passo 3: feed com filtros e alertas de preço
-- [ ] Passo 4: CI no GitHub Actions e Terraform opcional
+- [x] Esqueleto com Docker Compose
+- [x] Coletores (Steam, skins, notícias)
+- [x] Feed com filtros e alertas de preço
+- [x] Aba do time do coração
+- [x] CI, README e Terraform opcional
+- [ ] Notificação fora da tela (Telegram ou Discord)
+- [ ] Histórico de preço com gráfico

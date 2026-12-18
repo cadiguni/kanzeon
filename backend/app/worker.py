@@ -15,7 +15,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 log = logging.getLogger("worker")
 
 COLLECTORS = {"steam": steam.collect, "skins": skins.collect, "news": news.collect}
-HEADERS = {"User-Agent": "radar/0.1 (projeto pessoal)"}
+HEADERS = {"User-Agent": "kanzeon/0.1 (projeto pessoal)"}
 
 
 def collect_all() -> None:

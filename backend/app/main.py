@@ -20,8 +20,8 @@ async def lifespan(_: FastAPI):
     yield
 
 
-app = FastAPI(title="radar", lifespan=lifespan)
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"], allow_methods=["*"], allow_headers=["*"])
+app = FastAPI(title="kanzeon", lifespan=lifespan)
+app.add_middleware(CORSMiddleware, allow_origins=[o.strip() for o in settings.cors_origins.split(",") if o.strip()], allow_methods=["*"], allow_headers=["*"])
 
 
 def item_dict(i: Item) -> dict:
