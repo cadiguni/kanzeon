@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/cadiguni/kanzeon/actions/workflows/ci.yml/badge.svg)](https://github.com/cadiguni/kanzeon/actions/workflows/ci.yml)
 
-Agregador pessoal que fica de olho no que me interessa: ofertas da Steam por gênero, facas de CS2 com preço baixo e notícias de futebol, UFC, F1 e DevOps, com uma aba só para o meu time. Avisa quando um item cai abaixo do preço que eu defini.
+Agregador pessoal que fica de olho no que me interessa: ofertas da Steam por gênero, facas de CS2 com preço baixo e notícias de futebol, UFC, F1, CS e DevOps, com uma aba só para o meu time. Avisa quando um item cai abaixo do preço que eu defini.
 
 ![Tela do kanzeon](docs/screenshot.png)
 
@@ -65,6 +65,7 @@ No `.env`:
 | Variável | Para quê | Padrão |
 |---|---|---|
 | `FAVORITE_TEAM` | Time com aba própria de notícias; vazio desliga | `Grêmio` |
+| `CS_TEAMS` | Times de CS em destaque nas notícias da HLTV (categoria `cs-br`) | `FURIA,MIBR,paiN,...` |
 | `STEAM_GENRES` | Gêneros da Steam (em inglês) que entram no feed; vazio = todos | `RPG,Strategy,Action,Indie,Simulation` |
 | `SKIN_MAX_PRICE` | Só mostra facas com preço mínimo até esse valor | `800` |
 | `SKIN_CURRENCY` | Moeda dos preços de skins | `BRL` |
