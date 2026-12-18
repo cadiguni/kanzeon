@@ -1,15 +1,17 @@
 """Worker que roda os coletores periodicamente."""
 
 import logging
+from datetime import datetime, timedelta, timezone
 
 import httpx
 from apscheduler.schedulers.blocking import BlockingScheduler
+from sqlalchemy import func, select
 
 from app.alerts import check_alerts
 from app.collectors import news, skins, steam
-from app.collectors.agenda import f1, futebol
+from app.collectors.agenda import cs, f1, futebol, ufc
 from app.config import settings
-from app.db import SessionLocal, init_db
+from app.db import Event, SessionLocal, init_db
 from app.notify import notify_alert_hits, notify_upcoming_events
 from app.store import save, save_events
 
@@ -17,7 +19,9 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 log = logging.getLogger("worker")
 
 COLLECTORS = {"steam": steam.collect, "skins": skins.collect, "news": news.collect}
-AGENDA_COLLECTORS = {"f1": f1.collect, "futebol": futebol.collect}
+AGENDA_COLLECTORS = {"f1": f1.collect, "futebol": futebol.collect, "cs": cs.collect, "ufc": ufc.collect}
+# Fontes com cota mensal pequena: não chama de novo antes do intervalo, nem quando o worker reinicia
+QUOTA_LIMITED = {"ufc"}
 HEADERS = {"User-Agent": "kanzeon/0.1 (projeto pessoal)"}
 
 
@@ -51,9 +55,19 @@ def remind_events() -> None:
         log.info("%d lembretes de agenda enviados", sent)
 
 
+def _collected_recently(sport: str) -> bool:
+    with SessionLocal() as session:
+        last = session.scalar(select(func.max(Event.collected_at)).where(Event.sport == sport))
+    limit = timedelta(hours=settings.agenda_interval_hours) * 0.9
+    return last is not None and datetime.now(timezone.utc) - last < limit
+
+
 def collect_agenda() -> None:
     with _client() as client:
         for name, collect in AGENDA_COLLECTORS.items():
+            if name in QUOTA_LIMITED and _collected_recently(name):
+                log.info("agenda %s: coletada há pouco, pulando para poupar a cota", name)
+                continue
             try:
                 saved = save_events(collect(client))
                 log.info("agenda %s: %d compromissos salvos", name, saved)

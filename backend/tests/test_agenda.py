@@ -103,3 +103,68 @@ def test_futebol_is_off_without_token(monkeypatch):
     monkeypatch.setattr(futebol.settings, "football_data_token", "")
     with httpx.Client(transport=httpx.MockTransport(lambda r: pytest.fail("não devia chamar"))) as client:
         assert futebol.collect(client) == []
+
+
+def test_cs_keeps_only_matches_of_chosen_teams():
+    from app.collectors.agenda import cs
+
+    data = json.loads((FIXTURES / "pandascore_upcoming.json").read_text())
+    events = cs.parse_matches(data, ["FURIA", "paiN", "MIBR"])
+    assert [(e.title, e.details, e.url) for e in events] == [
+        ("FURIA vs Vitality", "BLAST · Premier Spring Final 2027", "https://twitch.tv/gaules"),
+        ("paiN Gaming vs MIBR", "CBCS", "https://twitch.tv/cbcs"),
+    ]
+    assert events[1].starts_at == datetime(2027, 1, 22, 21, 0, tzinfo=timezone.utc)
+
+
+def test_cs_collect_uses_bearer_token_and_stops_on_short_page(monkeypatch):
+    from app.collectors.agenda import cs
+
+    monkeypatch.setattr(cs.settings, "pandascore_token", "tok")
+    monkeypatch.setattr(cs.settings, "cs_teams", "FURIA")
+    pages = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.headers["Authorization"] == "Bearer tok"
+        pages.append(request.url.params["page"])
+        return httpx.Response(200, content=(FIXTURES / "pandascore_upcoming.json").read_bytes())
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        assert [e.title for e in cs.collect(client)] == ["FURIA vs Vitality"]
+    assert pages == ["1"]
+
+
+def test_ufc_uses_main_card_time_and_skips_completed():
+    from app.collectors.agenda import ufc
+
+    events = ufc.parse_events(json.loads((FIXTURES / "ufcalendar_events.json").read_text()))
+    assert [(e.title, e.details) for e in events] == [
+        ("UFC 330: Oliveira vs Tsarukyan 2", "Card principal · PPV"),
+        ("UFC Fight Night: Borralho vs Imavov", "Card principal"),
+    ]
+    assert events[0].starts_at == datetime(2027, 1, 25, 3, 0, tzinfo=timezone.utc)
+    assert events[1].starts_at == datetime(2027, 1, 31, 21, 0, tzinfo=timezone.utc)
+
+
+def test_cs_and_ufc_are_off_without_keys(monkeypatch):
+    from app.collectors.agenda import cs, ufc
+
+    monkeypatch.setattr(cs.settings, "pandascore_token", "")
+    monkeypatch.setattr(ufc.settings, "ufcalendar_api_key", "")
+    with httpx.Client(transport=httpx.MockTransport(lambda r: pytest.fail("não devia chamar"))) as client:
+        assert cs.collect(client) == [] and ufc.collect(client) == []
+
+
+@pytest.mark.db
+def test_ufc_is_not_called_again_right_after_a_collection(client, monkeypatch):
+    from app import worker
+    from app.store import save_events
+
+    calls = []
+    monkeypatch.setattr(worker, "AGENDA_COLLECTORS", {"ufc": lambda c: calls.append(1) or []})
+    worker.collect_agenda()
+    assert calls == [1]  # nada coletado ainda: chama
+
+    save_events([CollectedEvent("ufc", "u:1", "UFC", datetime.now(timezone.utc) + timedelta(days=5))])
+    worker.collect_agenda()
+    assert calls == [1]  # acabou de coletar: poupa a cota

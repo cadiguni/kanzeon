@@ -1,0 +1,5 @@
+{"data": [
+ {"slug": "ufc-330-2027-01-24", "title": "UFC 330: Oliveira vs Tsarukyan 2", "org": "ufc", "starts_at": "2027-01-24T23:00:00Z", "main_card_at": "2027-01-25T03:00:00Z", "tz": "America/Sao_Paulo", "status": "scheduled", "is_ppv": true, "is_title_card": true},
+ {"slug": "ufc-fight-night-2027-01-31", "title": "UFC Fight Night: Borralho vs Imavov", "org": "ufc", "starts_at": "2027-01-31T21:00:00Z", "main_card_at": null, "tz": "America/New_York", "status": "scheduled", "is_ppv": false},
+ {"slug": "ufc-329-2027-01-10", "title": "UFC 329", "org": "ufc", "starts_at": "2027-01-10T23:00:00Z", "main_card_at": "2027-01-11T03:00:00Z", "status": "completed", "is_ppv": true}
+], "meta": {"pagination": {"next_cursor": null}}}
