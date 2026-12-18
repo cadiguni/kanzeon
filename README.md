@@ -58,6 +58,14 @@ docker compose up --build
 - Front: http://localhost:5173
 - API: http://localhost:8000 (documentação interativa em http://localhost:8000/docs)
 
+Depois de um `git pull`, rode `docker compose up --build` de novo para as imagens pegarem o código novo.
+
+**Desenvolvendo?** Use o modo dev, que monta o código da sua máquina nos containers e recarrega a cada alteração:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+```
+
 ## Configuração
 
 No `.env`:

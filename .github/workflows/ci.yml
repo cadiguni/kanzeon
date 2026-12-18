@@ -63,6 +63,7 @@ jobs:
       - uses: actions/checkout@v7
       - run: cp .env.example .env
       - run: docker compose config --quiet
+      - run: docker compose -f docker-compose.yml -f docker-compose.dev.yml config --quiet
       - run: docker compose build
 
   terraform:
