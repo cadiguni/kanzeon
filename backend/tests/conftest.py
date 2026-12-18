@@ -27,5 +27,5 @@ def client():
 
     with TestClient(app) as c:
         with engine.begin() as conn:
-            conn.execute(text("TRUNCATE items, price_history, events, alerts, alert_hits RESTART IDENTITY CASCADE"))
+            conn.execute(text("TRUNCATE items, price_history, events, alerts, alert_hits, sent_notifications RESTART IDENTITY CASCADE"))
         yield c

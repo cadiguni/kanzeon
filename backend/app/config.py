@@ -24,6 +24,15 @@ class Settings(BaseSettings):
     # Time do coração: ganha uma aba própria com notícias só dele (vazio = desliga)
     favorite_team: str = "Grêmio"
 
+    # Notificações (deixe vazio para desligar cada canal)
+    telegram_bot_token: str = ""
+    telegram_chat_id: str = ""
+    discord_webhook_url: str = ""
+    # Avisa N minutos antes de cada compromisso da agenda (0 desliga)
+    event_reminder_minutes: int = 30
+    # Fuso usado nos horários das mensagens
+    timezone: str = "America/Sao_Paulo"
+
     # Agenda do time pelo football-data.org (sem token, a agenda de futebol fica desligada)
     football_data_token: str = ""
     # ID do time no football-data.org; vazio = procura FAVORITE_TEAM na competição abaixo

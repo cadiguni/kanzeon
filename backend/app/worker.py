@@ -10,6 +10,7 @@ from app.collectors import news, skins, steam
 from app.collectors.agenda import f1, futebol
 from app.config import settings
 from app.db import SessionLocal, init_db
+from app.notify import notify_alert_hits, notify_upcoming_events
 from app.store import save, save_events
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
@@ -37,6 +38,17 @@ def collect_all() -> None:
         hits = check_alerts(session)
     if hits:
         log.info("%d novos alertas de preço", hits)
+    with _client() as client, SessionLocal.begin() as session:
+        sent = notify_alert_hits(session, client)
+    if sent:
+        log.info("%d alertas enviados", sent)
+
+
+def remind_events() -> None:
+    with _client() as client, SessionLocal.begin() as session:
+        sent = notify_upcoming_events(session, client)
+    if sent:
+        log.info("%d lembretes de agenda enviados", sent)
 
 
 def collect_agenda() -> None:
@@ -56,6 +68,7 @@ def main() -> None:
     scheduler = BlockingScheduler()
     scheduler.add_job(collect_all, "interval", minutes=settings.collect_interval_minutes)
     scheduler.add_job(collect_agenda, "interval", hours=settings.agenda_interval_hours)
+    scheduler.add_job(remind_events, "interval", minutes=5)
     log.info("Worker agendado a cada %s min", settings.collect_interval_minutes)
     scheduler.start()
 

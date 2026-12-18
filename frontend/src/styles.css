@@ -66,3 +66,4 @@ button.link { border: none; background: none; padding: 0; color: var(--accent); 
 .tag-sport-ufc { color: #ffb86b; }
 .tag-sport-futebol { color: var(--news); }
 .tag-sport-cs { color: var(--skins); }
+button.link { border: none; background: none; padding: 0; color: var(--accent); text-decoration: underline; }
