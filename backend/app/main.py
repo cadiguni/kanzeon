@@ -51,7 +51,23 @@ def health() -> dict:
 @app.get("/settings")
 def get_settings() -> dict:
     """Configurações que a tela precisa mostrar."""
-    return {"favorite_team": settings.favorite_team.strip() or None}
+    from app.notify import channels
+
+    return {"favorite_team": settings.favorite_team.strip() or None, "notification_channels": channels()}
+
+
+@app.post("/notifications/test")
+def test_notification() -> dict:
+    """Manda uma mensagem de teste para conferir a configuração dos canais."""
+    import httpx
+
+    from app.notify import channels, send
+
+    if not channels():
+        raise HTTPException(400, "Nenhum canal configurado no .env")
+    with httpx.Client(timeout=10) as client:
+        sent = send(client, "✅ kanzeon conectado")
+    return {"configured": channels(), "sent": sent}
 
 
 @app.get("/items")

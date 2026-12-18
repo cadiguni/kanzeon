@@ -24,5 +24,6 @@ export const api = {
   createAlert: (body) => request("/alerts", { method: "POST", body: JSON.stringify(body) }),
   deleteAlert: (id) => request(`/alerts/${id}`, { method: "DELETE" }),
   hits: () => request("/alerts/hits"),
+  testNotification: () => request("/notifications/test", { method: "POST" }),
   markHitsSeen: () => request("/alerts/hits/seen", { method: "POST" }),
 };
