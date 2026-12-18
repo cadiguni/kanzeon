@@ -1,0 +1,16 @@
+# Modo desenvolvimento: monta o código da sua máquina dentro dos containers e recarrega a cada alteração.
+# Uso: docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+# Em Linux com SELinux (Fedora, RHEL), se aparecer "permission denied", troque os volumes para terminar em ":z".
+services:
+  api:
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    volumes:
+      - ./backend/app:/code/app
+
+  worker:
+    volumes:
+      - ./backend/app:/code/app
+
+  web:
+    volumes:
+      - ./frontend/src:/app/src
