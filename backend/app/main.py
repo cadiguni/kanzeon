@@ -1,10 +1,16 @@
 from contextlib import asynccontextmanager
+from datetime import datetime, timezone
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy import select
+from pydantic import BaseModel, Field
+from sqlalchemy import func, or_, select, update
 
-from app.db import Item, SessionLocal, init_db
+from app.alerts import FRESH_WINDOW
+from app.db import Alert, AlertHit, Item, SessionLocal, init_db
+
+# Fontes com preço: só mostramos o que foi visto na última coleta recente
+PRICED_SOURCES = ("steam", "skins")
 
 
 @asynccontextmanager
@@ -14,7 +20,26 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="radar", lifespan=lifespan)
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"], allow_methods=["*"])
+app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"], allow_methods=["*"], allow_headers=["*"])
+
+
+def item_dict(i: Item) -> dict:
+    return {
+        "id": i.id,
+        "source": i.source,
+        "category": i.category,
+        "title": i.title,
+        "url": i.url,
+        "price": float(i.price) if i.price is not None else None,
+        "discount_percent": i.discount_percent,
+        "published_at": i.published_at,
+        "collected_at": i.collected_at,
+    }
+
+
+def fresh_filter():
+    since = datetime.now(timezone.utc) - FRESH_WINDOW
+    return or_(Item.source.not_in(PRICED_SOURCES), Item.collected_at >= since)
 
 
 @app.get("/health")
@@ -23,23 +48,102 @@ def health() -> dict:
 
 
 @app.get("/items")
-def list_items(source: str | None = None, category: str | None = None, limit: int = 50) -> list[dict]:
-    query = select(Item).order_by(Item.collected_at.desc()).limit(limit)
+def list_items(
+    source: str | None = None,
+    category: str | None = None,
+    q: str | None = None,
+    max_price: float | None = None,
+    limit: int = Query(default=100, le=500),
+) -> list[dict]:
+    query = select(Item).where(fresh_filter())
     if source:
         query = query.where(Item.source == source)
     if category:
         query = query.where(Item.category == category)
+    if q:
+        for word in q.split():
+            query = query.where(Item.title.ilike(f"%{word}%"))
+    if max_price is not None:
+        query = query.where(Item.price <= max_price)
+    # Notícias por data; ofertas e skins pelo menor preço
+    if source in PRICED_SOURCES:
+        query = query.order_by(Item.price.asc())
+    else:
+        query = query.order_by(func.coalesce(Item.published_at, Item.collected_at).desc())
+    with SessionLocal() as session:
+        return [item_dict(i) for i in session.scalars(query.limit(limit))]
+
+
+@app.get("/categories")
+def list_categories() -> list[dict]:
+    query = (
+        select(Item.source, Item.category, func.count())
+        .where(fresh_filter())
+        .group_by(Item.source, Item.category)
+        .order_by(Item.source, Item.category)
+    )
+    with SessionLocal() as session:
+        return [{"source": s, "category": c, "count": n} for s, c, n in session.execute(query)]
+
+
+class AlertIn(BaseModel):
+    term: str = Field(min_length=2, max_length=200)
+    max_price: float = Field(gt=0)
+    source: str | None = Field(default=None, pattern="^(steam|skins)$")
+
+
+def alert_dict(a: Alert) -> dict:
+    return {"id": a.id, "term": a.term, "max_price": float(a.max_price), "source": a.source, "active": a.active}
+
+
+@app.get("/alerts")
+def list_alerts() -> list[dict]:
+    with SessionLocal() as session:
+        return [alert_dict(a) for a in session.scalars(select(Alert).order_by(Alert.id))]
+
+
+@app.post("/alerts", status_code=201)
+def create_alert(body: AlertIn) -> dict:
+    with SessionLocal.begin() as session:
+        alert = Alert(term=body.term.strip(), max_price=body.max_price, source=body.source)
+        session.add(alert)
+        session.flush()
+        return alert_dict(alert)
+
+
+@app.delete("/alerts/{alert_id}", status_code=204)
+def delete_alert(alert_id: int) -> None:
+    with SessionLocal.begin() as session:
+        alert = session.get(Alert, alert_id)
+        if not alert:
+            raise HTTPException(404, "Alerta não encontrado")
+        session.delete(alert)
+
+
+@app.get("/alerts/hits")
+def list_hits(limit: int = Query(default=50, le=200)) -> list[dict]:
+    query = (
+        select(AlertHit, Alert, Item)
+        .join(Alert, AlertHit.alert_id == Alert.id)
+        .join(Item, AlertHit.item_id == Item.id)
+        .order_by(AlertHit.created_at.desc())
+        .limit(limit)
+    )
     with SessionLocal() as session:
         return [
             {
-                "id": i.id,
-                "source": i.source,
-                "category": i.category,
-                "title": i.title,
-                "url": i.url,
-                "price": float(i.price) if i.price is not None else None,
-                "discount_percent": i.discount_percent,
-                "published_at": i.published_at,
+                "id": hit.id,
+                "seen": hit.seen,
+                "price": float(hit.price),
+                "created_at": hit.created_at,
+                "alert": alert_dict(alert),
+                "item": item_dict(item),
             }
-            for i in session.scalars(query)
+            for hit, alert, item in session.execute(query)
         ]
+
+
+@app.post("/alerts/hits/seen", status_code=204)
+def mark_hits_seen() -> None:
+    with SessionLocal.begin() as session:
+        session.execute(update(AlertHit).where(AlertHit.seen.is_(False)).values(seen=True))

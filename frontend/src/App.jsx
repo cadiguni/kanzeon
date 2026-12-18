@@ -1,46 +1,105 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { api } from "./api.js";
+import AlertsPanel from "./AlertsPanel.jsx";
+import "./styles.css";
 
-const API = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
 const SOURCES = [
   { id: "", label: "Tudo" },
   { id: "steam", label: "Ofertas Steam" },
-  { id: "skins", label: "Skins CS" },
+  { id: "skins", label: "Facas CS" },
   { id: "news", label: "Notícias" },
 ];
 
+const money = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const date = (v) => (v ? new Date(v).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "");
+
+function ItemCard({ item }) {
+  return (
+    <li className="card">
+      <span className={`tag tag-${item.source}`}>{item.category}</span>
+      <a href={item.url} target="_blank" rel="noreferrer">{item.title}</a>
+      <span className="meta">
+        {item.price != null && <strong>{money(item.price)}</strong>}
+        {item.discount_percent ? <span className="discount">-{item.discount_percent}%</span> : null}
+        {item.source === "news" && date(item.published_at ?? item.collected_at)}
+      </span>
+    </li>
+  );
+}
+
 export default function App() {
-  const [source, setSource] = useState("");
+  const [filters, setFilters] = useState({ source: "", category: "", q: "", max_price: "" });
   const [items, setItems] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [error, setError] = useState(null);
+  const [showAlerts, setShowAlerts] = useState(false);
+  const [unseen, setUnseen] = useState(0);
+
+  const set = (patch) => setFilters((f) => ({ ...f, ...patch }));
 
   useEffect(() => {
-    const qs = source ? `?source=${source}` : "";
-    fetch(`${API}/items${qs}`)
-      .then((r) => r.json())
-      .then(setItems)
-      .catch(() => setError("API fora do ar"));
-  }, [source]);
+    const timer = setTimeout(() => {
+      api.items(filters).then(setItems, () => setError("API fora do ar"));
+    }, 250); // espera o usuário parar de digitar
+    return () => clearTimeout(timer);
+  }, [filters]);
+
+  const refreshUnseen = useCallback(() => {
+    api.hits().then((hits) => setUnseen(hits.filter((h) => !h.seen).length), () => {});
+  }, []);
+
+  useEffect(() => {
+    api.categories().then(setCategories, () => {});
+    refreshUnseen();
+    const timer = setInterval(refreshUnseen, 60_000);
+    return () => clearInterval(timer);
+  }, [refreshUnseen]);
+
+  const visibleCategories = categories.filter((c) => !filters.source || c.source === filters.source);
+  const priced = filters.source !== "news";
 
   return (
-    <main style={{ fontFamily: "system-ui", maxWidth: 800, margin: "2rem auto" }}>
-      <h1>radar</h1>
-      <nav style={{ display: "flex", gap: 8 }}>
+    <main>
+      <header>
+        <h1>radar</h1>
+        <button className="bell" onClick={() => setShowAlerts((v) => !v)}>
+          Alertas {unseen > 0 && <span className="badge">{unseen}</span>}
+        </button>
+      </header>
+
+      {showAlerts && <AlertsPanel onChange={refreshUnseen} />}
+
+      <nav className="tabs">
         {SOURCES.map((s) => (
-          <button key={s.id} onClick={() => setSource(s.id)} disabled={source === s.id}>
+          <button key={s.id} className={filters.source === s.id ? "active" : ""} onClick={() => set({ source: s.id, category: "" })}>
             {s.label}
           </button>
         ))}
       </nav>
-      {error && <p>{error}</p>}
-      {!error && items.length === 0 && <p>Nada coletado ainda. Os coletores chegam no passo 2.</p>}
-      <ul>
-        {items.map((i) => (
-          <li key={i.id}>
-            <a href={i.url} target="_blank" rel="noreferrer">{i.title}</a>
-            {i.price != null && ` · ${i.price}`}
-            {i.discount_percent != null && ` (-${i.discount_percent}%)`}
-          </li>
+
+      <div className="filters">
+        <input placeholder="Buscar no título" value={filters.q} onChange={(e) => set({ q: e.target.value })} />
+        {priced && (
+          <input type="number" min="0" placeholder="Preço máx. (R$)" value={filters.max_price} onChange={(e) => set({ max_price: e.target.value })} />
+        )}
+      </div>
+
+      <div className="chips">
+        {visibleCategories.map((c) => (
+          <button
+            key={`${c.source}-${c.category}`}
+            className={filters.category === c.category ? "chip active" : "chip"}
+            onClick={() => set({ category: filters.category === c.category ? "" : c.category })}
+          >
+            {c.category} <small>{c.count}</small>
+          </button>
         ))}
+      </div>
+
+      {error && <p className="empty">{error}</p>}
+      {!error && items.length === 0 && <p className="empty">Nada por aqui. Ajuste os filtros ou espere a próxima coleta.</p>}
+      <ul className="feed">
+        {items.map((i) => <ItemCard key={i.id} item={i} />)}
       </ul>
     </main>
   );
