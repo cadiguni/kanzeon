@@ -6,8 +6,10 @@ def _csv(value: str) -> list[str]:
 
 
 class Settings(BaseSettings):
-    database_url: str = "postgresql+psycopg://radar:radar@localhost:5432/radar"
+    database_url: str = "postgresql+psycopg://kanzeon:kanzeon@localhost:5432/kanzeon"
     collect_interval_minutes: int = 30
+    # Endereços do front que podem chamar a API, separados por vírgula
+    cors_origins: str = "http://localhost:5173"
 
     # Steam: gêneros em inglês, como a loja devolve (vazio = todos)
     steam_genres: str = "RPG,Strategy,Action,Indie,Simulation"
