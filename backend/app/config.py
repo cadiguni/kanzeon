@@ -30,6 +30,13 @@ class Settings(BaseSettings):
     football_data_team_id: str = ""
     football_data_competition: str = "BSA"
 
+    # Times de CS em destaque: notícias que citam algum deles ganham a categoria "cs-br"
+    cs_teams: str = "FURIA,MIBR,paiN,Imperial,Fluxo,ODDIK,Legacy,RED Canids,Sharks"
+
+    @property
+    def cs_team_list(self) -> list[str]:
+        return _csv(self.cs_teams)
+
     @property
     def steam_genre_list(self) -> list[str]:
         return _csv(self.steam_genres)

@@ -105,3 +105,21 @@ def test_team_feed_is_added_with_its_own_category(monkeypatch):
 def test_team_feed_can_be_turned_off(monkeypatch):
     monkeypatch.setattr(news.settings, "favorite_team", " ")
     assert "meu-time" not in news.feeds_to_collect()
+
+
+def test_cs_news_about_brazilian_teams_get_highlighted():
+    from app.collectors import CollectedItem
+
+    def news_item(title):
+        return CollectedItem("news", "cs", title, title, "u")
+
+    items = news.highlight_cs(
+        [
+            news_item("FURIA win the Major in a historic run"),
+            news_item("paiN sign new AWPer"),
+            news_item("Painful loss for Vitality"),
+            news_item("NAVI announce roster change"),
+        ],
+        ["FURIA", "paiN"],
+    )
+    assert [i.category for i in items] == ["cs-br", "cs-br", "cs", "cs"]
