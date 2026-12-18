@@ -1,0 +1,15 @@
+{"MRData": {"xmlns": "", "series": "f1", "url": "https://api.jolpi.ca/ergast/f1/current/races/", "limit": "100", "offset": "0", "total": "2",
+ "RaceTable": {"season": "2027", "Races": [
+  {"season": "2027", "round": "1", "url": "https://en.wikipedia.org/wiki/2027_Australian_Grand_Prix", "raceName": "Australian Grand Prix",
+   "Circuit": {"circuitId": "albert_park", "circuitName": "Albert Park Grand Prix Circuit", "Location": {"locality": "Melbourne", "country": "Australia"}},
+   "date": "2027-03-07", "time": "04:00:00Z",
+   "FirstPractice": {"date": "2027-03-05", "time": "01:30:00Z"},
+   "Qualifying": {"date": "2027-03-06", "time": "05:00:00Z"}},
+  {"season": "2027", "round": "2", "url": "https://en.wikipedia.org/wiki/2027_Chinese_Grand_Prix", "raceName": "Chinese Grand Prix",
+   "Circuit": {"circuitId": "shanghai", "circuitName": "Shanghai International Circuit", "Location": {"locality": "Shanghai", "country": "China"}},
+   "date": "2027-03-14", "time": "07:00:00Z",
+   "SprintQualifying": {"date": "2027-03-13", "time": "03:30:00Z"},
+   "Sprint": {"date": "2027-03-13", "time": "03:00:00Z"},
+   "Qualifying": {"date": "2027-03-13", "time": "07:00:00Z"}},
+  {"season": "2027", "round": "3", "raceName": "Sem horário", "date": "2027-03-28"}
+ ]}}}

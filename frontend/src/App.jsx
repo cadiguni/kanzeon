@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "./api.js";
+import Agenda from "./Agenda.jsx";
 import AlertsPanel from "./AlertsPanel.jsx";
 import PriceChart from "./PriceChart.jsx";
 import "./styles.css";
@@ -44,8 +45,13 @@ export default function App() {
   const [showAlerts, setShowAlerts] = useState(false);
   const [unseen, setUnseen] = useState(0);
   const [team, setTeam] = useState(null);
+  // feed ou agenda; /#agenda abre direto na agenda
+  const [view, setView] = useState(() => (window.location.hash === "#agenda" ? "agenda" : "feed"));
 
-  const set = (patch) => setFilters((f) => ({ ...f, ...patch }));
+  const set = (patch) => {
+    setView("feed");
+    setFilters((f) => ({ ...f, ...patch }));
+  };
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -66,7 +72,8 @@ export default function App() {
     return () => clearInterval(timer);
   }, [refreshUnseen]);
 
-  const onTeamTab = filters.source === "news" && filters.category === TEAM_CATEGORY;
+  const onAgenda = view === "agenda";
+  const onTeamTab = !onAgenda && filters.source === "news" && filters.category === TEAM_CATEGORY;
   const visibleCategories = categories.filter(
     (c) => (!filters.source || c.source === filters.source) && c.category !== TEAM_CATEGORY
   );
@@ -85,10 +92,13 @@ export default function App() {
 
       <nav className="tabs">
         {SOURCES.map((s) => (
-          <button key={s.id} className={filters.source === s.id && !onTeamTab ? "active" : ""} onClick={() => set({ source: s.id, category: "" })}>
+          <button key={s.id} className={filters.source === s.id && !onTeamTab && !onAgenda ? "active" : ""} onClick={() => set({ source: s.id, category: "" })}>
             {s.label}
           </button>
         ))}
+        <button className={onAgenda ? "active" : ""} onClick={() => setView("agenda")}>
+          Agenda
+        </button>
         {team && (
           <button className={onTeamTab ? "active team" : "team"} onClick={() => set({ source: "news", category: TEAM_CATEGORY })}>
             {team}
@@ -96,6 +106,7 @@ export default function App() {
         )}
       </nav>
 
+      {onAgenda ? <Agenda /> : <>
       <div className="filters">
         <input placeholder="Buscar no título" value={filters.q} onChange={(e) => set({ q: e.target.value })} />
         {priced && (
@@ -120,6 +131,7 @@ export default function App() {
       <ul className="feed">
         {items.map((i) => <ItemCard key={i.id} item={i} />)}
       </ul>
+      </>}
     </main>
   );
 }

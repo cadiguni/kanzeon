@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/cadiguni/kanzeon/actions/workflows/ci.yml/badge.svg)](https://github.com/cadiguni/kanzeon/actions/workflows/ci.yml)
 
-Agregador pessoal que fica de olho no que me interessa: ofertas da Steam por gênero, facas de CS2 com preço baixo e notícias de futebol, UFC, F1 e DevOps, com uma aba só para o meu time. Avisa quando um item cai abaixo do preço que eu defini.
+Agregador pessoal que fica de olho no que me interessa: ofertas da Steam por gênero, facas de CS2 com preço baixo e notícias de futebol, UFC, F1, CS e DevOps, com uma aba só para o meu time. Avisa quando um item cai abaixo do preço que eu defini.
 
 ![Tela do kanzeon](docs/screenshot.png)
 
@@ -42,7 +42,7 @@ flowchart LR
 | Serviço | Pasta | Papel |
 |---|---|---|
 | `db` | - | PostgreSQL 17 |
-| `api` | `backend/` | FastAPI: `/items`, `/categories`, `/alerts`, `/settings`, `/health` |
+| `api` | `backend/` | FastAPI: `/items`, `/events`, `/categories`, `/alerts`, `/settings`, `/health` |
 | `worker` | `backend/` | Roda os coletores e confere os alertas a cada `COLLECT_INTERVAL_MINUTES` |
 | `web` | `frontend/` | Feed com abas, filtros e painel de alertas |
 
@@ -65,13 +65,19 @@ No `.env`:
 | Variável | Para quê | Padrão |
 |---|---|---|
 | `FAVORITE_TEAM` | Time com aba própria de notícias; vazio desliga | `Grêmio` |
+| `CS_TEAMS` | Times de CS em destaque nas notícias da HLTV (categoria `cs-br`) | `FURIA,MIBR,paiN,...` |
 | `STEAM_GENRES` | Gêneros da Steam (em inglês) que entram no feed; vazio = todos | `RPG,Strategy,Action,Indie,Simulation` |
 | `SKIN_MAX_PRICE` | Só mostra facas com preço mínimo até esse valor | `800` |
 | `SKIN_CURRENCY` | Moeda dos preços de skins | `BRL` |
-| `COLLECT_INTERVAL_MINUTES` | Intervalo entre coletas | `30` |
+| `COLLECT_INTERVAL_MINUTES` | Intervalo entre coletas de ofertas e notícias | `30` |
+| `AGENDA_INTERVAL_HOURS` | Intervalo entre coletas da agenda | `12` |
 | `CORS_ORIGINS` | Endereços do front que podem chamar a API | `http://localhost:5173` |
 
 Os feeds de notícias ficam em `backend/app/collectors/news.py` (`FEEDS`).
+
+## Agenda
+
+A aba **Agenda** (ou `http://localhost:5173/#agenda`) mostra os próximos 30 dias agrupados por dia, no fuso do navegador. Por enquanto traz o calendário da F1 (classificação, sprint e corrida) pela API gratuita da [Jolpica](https://github.com/jolpica/jolpica-f1). Futebol, UFC e CS entram em seguida.
 
 ## Alertas de preço
 

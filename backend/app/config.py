@@ -8,6 +8,8 @@ def _csv(value: str) -> list[str]:
 class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://kanzeon:kanzeon@localhost:5432/kanzeon"
     collect_interval_minutes: int = 30
+    # Agenda muda pouco e algumas APIs têm cota mensal: coleta a cada N horas
+    agenda_interval_hours: int = 12
     # Endereços do front que podem chamar a API, separados por vírgula
     cors_origins: str = "http://localhost:5173"
 
@@ -21,6 +23,13 @@ class Settings(BaseSettings):
 
     # Time do coração: ganha uma aba própria com notícias só dele (vazio = desliga)
     favorite_team: str = "Grêmio"
+
+    # Times de CS em destaque: notícias que citam algum deles ganham a categoria "cs-br"
+    cs_teams: str = "FURIA,MIBR,paiN,Imperial,Fluxo,ODDIK,Legacy,RED Canids,Sharks"
+
+    @property
+    def cs_team_list(self) -> list[str]:
+        return _csv(self.cs_teams)
 
     @property
     def steam_genre_list(self) -> list[str]:

@@ -7,19 +7,25 @@ from apscheduler.schedulers.blocking import BlockingScheduler
 
 from app.alerts import check_alerts
 from app.collectors import news, skins, steam
+from app.collectors.agenda import f1
 from app.config import settings
 from app.db import SessionLocal, init_db
-from app.store import save
+from app.store import save, save_events
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 log = logging.getLogger("worker")
 
 COLLECTORS = {"steam": steam.collect, "skins": skins.collect, "news": news.collect}
+AGENDA_COLLECTORS = {"f1": f1.collect}
 HEADERS = {"User-Agent": "kanzeon/0.1 (projeto pessoal)"}
 
 
+def _client() -> httpx.Client:
+    return httpx.Client(timeout=20, headers=HEADERS, follow_redirects=True)
+
+
 def collect_all() -> None:
-    with httpx.Client(timeout=20, headers=HEADERS, follow_redirects=True) as client:
+    with _client() as client:
         for name, collect in COLLECTORS.items():
             try:
                 saved = save(collect(client))
@@ -33,11 +39,23 @@ def collect_all() -> None:
         log.info("%d novos alertas de preço", hits)
 
 
+def collect_agenda() -> None:
+    with _client() as client:
+        for name, collect in AGENDA_COLLECTORS.items():
+            try:
+                saved = save_events(collect(client))
+                log.info("agenda %s: %d compromissos salvos", name, saved)
+            except Exception:
+                log.exception("Agenda %s falhou", name)
+
+
 def main() -> None:
     init_db()
     collect_all()
+    collect_agenda()
     scheduler = BlockingScheduler()
     scheduler.add_job(collect_all, "interval", minutes=settings.collect_interval_minutes)
+    scheduler.add_job(collect_agenda, "interval", hours=settings.agenda_interval_hours)
     log.info("Worker agendado a cada %s min", settings.collect_interval_minutes)
     scheduler.start()
 

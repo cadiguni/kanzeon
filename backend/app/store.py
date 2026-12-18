@@ -1,8 +1,8 @@
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import distinct_on, insert
 
-from app.collectors import CollectedItem
-from app.db import Item, PriceHistory, SessionLocal
+from app.collectors import CollectedEvent, CollectedItem
+from app.db import Event, Item, PriceHistory, SessionLocal
 
 
 def save(items: list[CollectedItem]) -> int:
@@ -41,3 +41,24 @@ def record_prices(session, saved: list) -> None:
     for item_id, price in priced.items():
         if last.get(item_id) != price:
             session.add(PriceHistory(item_id=item_id, price=price))
+
+
+def save_events(events: list[CollectedEvent]) -> int:
+    """Insere novos compromissos e atualiza horário/título dos que mudaram."""
+    if not events:
+        return 0
+    rows = {e.external_id: e.__dict__ for e in events}
+    stmt = insert(Event).values(list(rows.values()))
+    stmt = stmt.on_conflict_do_update(
+        index_elements=[Event.external_id],
+        set_={
+            "title": stmt.excluded.title,
+            "details": stmt.excluded.details,
+            "url": stmt.excluded.url,
+            "starts_at": stmt.excluded.starts_at,
+            "collected_at": func.now(),
+        },
+    )
+    with SessionLocal.begin() as session:
+        session.execute(stmt)
+    return len(rows)

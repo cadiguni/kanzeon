@@ -59,3 +59,10 @@ button.active, .chip.active { background: var(--accent); border-color: var(--acc
 .chart td, .chart th { padding: 0.15rem 0.75rem 0.15rem 0; text-align: left; }
 .chart-msg { grid-column: 1 / -1; margin: 0; font-size: 13px; }
 button.link { border: none; background: none; padding: 0; color: var(--accent); text-decoration: underline; }
+.day h3 { margin: 1.5rem 0 0; font-size: 0.95rem; color: var(--muted); }
+.day h3::first-letter { text-transform: uppercase; }
+.card.live { outline: 1px solid var(--news); }
+.tag-sport-f1 { color: #ff5f5f; }
+.tag-sport-ufc { color: #ffb86b; }
+.tag-sport-futebol { color: var(--news); }
+.tag-sport-cs { color: var(--skins); }
