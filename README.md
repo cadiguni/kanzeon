@@ -42,7 +42,7 @@ flowchart LR
 | Serviço | Pasta | Papel |
 |---|---|---|
 | `db` | - | PostgreSQL 17 |
-| `api` | `backend/` | FastAPI: `/items`, `/categories`, `/alerts`, `/settings`, `/health` |
+| `api` | `backend/` | FastAPI: `/items`, `/events`, `/categories`, `/alerts`, `/settings`, `/health` |
 | `worker` | `backend/` | Roda os coletores e confere os alertas a cada `COLLECT_INTERVAL_MINUTES` |
 | `web` | `frontend/` | Feed com abas, filtros e painel de alertas |
 
@@ -69,10 +69,15 @@ No `.env`:
 | `STEAM_GENRES` | Gêneros da Steam (em inglês) que entram no feed; vazio = todos | `RPG,Strategy,Action,Indie,Simulation` |
 | `SKIN_MAX_PRICE` | Só mostra facas com preço mínimo até esse valor | `800` |
 | `SKIN_CURRENCY` | Moeda dos preços de skins | `BRL` |
-| `COLLECT_INTERVAL_MINUTES` | Intervalo entre coletas | `30` |
+| `COLLECT_INTERVAL_MINUTES` | Intervalo entre coletas de ofertas e notícias | `30` |
+| `AGENDA_INTERVAL_HOURS` | Intervalo entre coletas da agenda | `12` |
 | `CORS_ORIGINS` | Endereços do front que podem chamar a API | `http://localhost:5173` |
 
 Os feeds de notícias ficam em `backend/app/collectors/news.py` (`FEEDS`).
+
+## Agenda
+
+A aba **Agenda** (ou `http://localhost:5173/#agenda`) mostra os próximos 30 dias agrupados por dia, no fuso do navegador. Por enquanto traz o calendário da F1 (classificação, sprint e corrida) pela API gratuita da [Jolpica](https://github.com/jolpica/jolpica-f1). Futebol, UFC e CS entram em seguida.
 
 ## Alertas de preço
 

@@ -8,6 +8,8 @@ def _csv(value: str) -> list[str]:
 class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://kanzeon:kanzeon@localhost:5432/kanzeon"
     collect_interval_minutes: int = 30
+    # Agenda muda pouco e algumas APIs têm cota mensal: coleta a cada N horas
+    agenda_interval_hours: int = 12
     # Endereços do front que podem chamar a API, separados por vírgula
     cors_origins: str = "http://localhost:5173"
 
